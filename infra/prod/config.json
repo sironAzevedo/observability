@@ -77,7 +77,7 @@
     },
     {
       "name": "DISPATCHER_URL",
-      "value": "http://147.93.70.154:8088/api/v1/alerts"
+      "value": "https://squadvirtual.serviceshubsuites.com/api/v1/alerts"
     }
   ]
 }
