@@ -48,3 +48,47 @@ scrape_configs:
           level: normalized_level
           environment: normalized_env
           stream:
+
+  - job_name: nginx_access
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: nginx
+          service: nginx
+          environment: production
+          log_type: access
+          __path__: /var/log/nginx/access.log
+    pipeline_stages:
+      - json:
+          expressions:
+            host: host
+            status_code: status_code
+            method: method
+            path: path
+            duration_s: duration_s
+      - template:
+          source: normalized_host
+          template: '{{ if contains "serviceshubsuites.com" .host }}{{ ToLower .host }}{{ else }}other{{ end }}'
+      - template:
+          source: status_class
+          template: '{{ if hasPrefix "5" .status_code }}5xx{{ else if hasPrefix "4" .status_code }}4xx{{ else if hasPrefix "3" .status_code }}3xx{{ else if hasPrefix "2" .status_code }}2xx{{ else }}other{{ end }}'
+      - template:
+          source: normalized_level
+          template: '{{ if hasPrefix "5" .status_code }}error{{ else if hasPrefix "4" .status_code }}warn{{ else }}info{{ end }}'
+      - labels:
+          host: normalized_host
+          status_class: status_class
+          level: normalized_level
+
+  - job_name: nginx_error
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: nginx
+          service: nginx
+          environment: production
+          log_type: error
+          level: error
+          __path__: /var/log/nginx/error.log

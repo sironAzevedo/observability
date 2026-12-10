@@ -32,8 +32,11 @@ jobs:
           echo "Validating infra/dev/config.json..."
           jq . infra/dev/config.json > /dev/null
           
-          echo "Validating config/grafana/provisioning/dashboards/json/microservices-logs.json..."
-          jq . config/grafana/provisioning/dashboards/json/microservices-logs.json > /dev/null
+          echo "Validating Grafana dashboard JSONs..."
+          for f in config/grafana/provisioning/dashboards/json/*.json; do
+            echo "Validating $f..."
+            jq . "$f" > /dev/null
+          done
           echo "✅ All JSON files are valid!"
 
       - name: Validate Python simulation script syntax

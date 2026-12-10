@@ -1,0 +1,155 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Telegram Observabilidade
+    receivers:
+      - uid: telegram_obs
+        type: telegram
+        disableResolveMessage: false
+        settings:
+          bottoken: ${TELEGRAM_BOT_TOKEN}
+          chatid: ${TELEGRAM_CHAT_ID}
+          parse_mode: Markdown
+          message: |
+            {{ if eq .Status "firing" }}🚨 *ALERTA DE OBSERVABILIDADE*{{ else }}✅ *RESOLVIDO*{{ end }}
+            {{ range .Alerts }}
+            *Regra:* {{ .Labels.alertname }}
+            *Severidade:* {{ .Labels.severity }}
+            {{ if .Labels.host }}*DNS:* `https://{{ .Labels.host }}`{{ end }}
+            {{ if .Labels.service }}*Serviço:* `{{ .Labels.service }}`{{ end }}
+            *Resumo:* {{ .Annotations.summary }}
+            {{ end }}
+
+policies:
+  - orgId: 1
+    receiver: Telegram Observabilidade
+    group_by: ['alertname', 'host', 'service', 'severity']
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 15m
+
+groups:
+  - orgId: 1
+    name: Nginx DNS Health
+    folder: Observabilidade
+    interval: 1m
+    rules:
+      - uid: nginx_5xx_warning_5m
+        title: "[ATENÇÃO] Nginx retornando 5xx (janela 5m)"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: loki
+            model:
+              expr: sum by (host) (count_over_time({job="nginx", log_type="access", host=~".*serviceshubsuites\\.com", status_class="5xx"}[5m]))
+              queryType: range
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "O domínio {{ $labels.host }} retornou erro 5xx nos últimos 5 minutos."
+        labels:
+          severity: warning
+
+      - uid: nginx_5xx_incident_10m
+        title: "[INCIDENTE] Nginx persistindo com 5xx (10m)"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: loki
+            model:
+              expr: sum by (host) (count_over_time({job="nginx", log_type="access", host=~".*serviceshubsuites\\.com", status_class="5xx"}[10m]))
+              queryType: range
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        annotations:
+          summary: "Incidente persistente: o domínio {{ $labels.host }} continua retornando 5xx na janela de 10 minutos."
+        labels:
+          severity: critical
+
+  - orgId: 1
+    name: Microservices Errors
+    folder: Observabilidade
+    interval: 1m
+    rules:
+      - uid: microservices_real_error
+        title: "[ERRO APLICAÇÃO] Erro detectado em microsserviço"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: loki
+            model:
+              expr: sum by (service) (count_over_time({job="docker", service!~"loki|promtail|grafana|squad-dispatcher|hermes", level=~"error|fatal"}[2m]))
+              queryType: range
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 1m
+        annotations:
+          summary: "O serviço {{ $labels.service }} registrou logs de erro (error/fatal) nos últimos 2 minutos."
+        labels:
+          severity: critical
