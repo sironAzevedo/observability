@@ -9,7 +9,7 @@ contactPoints:
         disableResolveMessage: false
         settings:
           bottoken: "${TELEGRAM_BOT_TOKEN}"
-          chatid: "${TELEGRAM_CHAT_ID}"
+          chatid: "\"${TELEGRAM_CHAT_ID}\""
           parse_mode: Markdown
           message: |
             {{ if eq .Status "firing" }}🚨 *ALERTA DE OBSERVABILIDADE*{{ else }}✅ *RESOLVIDO*{{ end }}
