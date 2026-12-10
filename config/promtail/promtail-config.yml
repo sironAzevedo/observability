@@ -1,0 +1,50 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: 'container'
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: 'service'
+      - source_labels: ['__meta_docker_container_log_stream']
+        target_label: 'stream'
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(loki|promtail|grafana)'
+        action: drop
+    pipeline_stages:
+      - docker: {}
+      - json:
+          expressions:
+            level: level
+            log_level: log.level
+            severity: severity
+            environment: environment
+            status_code: status_code
+            method: method
+            path: path
+            msg: message
+            transaction_id: transaction_id
+      - template:
+          source: normalized_level
+          template: '{{ if .level }}{{ ToLower .level }}{{ else if .log_level }}{{ ToLower .log_level }}{{ else if .severity }}{{ ToLower .severity }}{{ else }}info{{ end }}'
+      - template:
+          source: normalized_env
+          template: '{{ if .environment }}{{ ToLower .environment }}{{ else }}production{{ end }}'
+      - labels:
+          level: normalized_level
+          environment: normalized_env
+          stream:

@@ -32,14 +32,8 @@ jobs:
           echo "Validating infra/dev/config.json..."
           jq . infra/dev/config.json > /dev/null
           
-          echo "Validating config/elasticsearch/ilm-policy.json..."
-          jq . config/elasticsearch/ilm-policy.json > /dev/null
-          
-          echo "Validating config/elasticsearch/index-template.json..."
-          jq . config/elasticsearch/index-template.json > /dev/null
-          
-          echo "Validating config/kibana/alerts/telegram_webhook_payload.json..."
-          jq . config/kibana/alerts/telegram_webhook_payload.json > /dev/null
+          echo "Validating config/grafana/provisioning/dashboards/json/microservices-logs.json..."
+          jq . config/grafana/provisioning/dashboards/json/microservices-logs.json > /dev/null
           echo "✅ All JSON files are valid!"
 
       - name: Validate Python simulation script syntax
