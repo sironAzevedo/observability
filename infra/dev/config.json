@@ -1,83 +1,30 @@
 {
   "nameAPP": "observability-stack-dev",
-  "port": "5601",
+  "port": "3001",
   "deployPath": "~/observability-dev",
   "dockerNetwork": "app-network",
   "configContainer": {
     "cpus": "1.0",
     "memory": "1G",
-    "memorySwap": "2G"
+    "memorySwap": "1536M"
   },
   "ports": {
-    "elasticsearch": "9200",
-    "kibana": "5601",
-    "logstash": "5044",
-    "apm": "8200"
+    "loki": "3100",
+    "grafana": "3001"
   },
   "environment": [
-    {
-      "name": "ENVIRONMENT",
-      "value": "dev"
-    },
-    {
-      "name": "ELASTIC_VERSION",
-      "value": "8.13.0"
-    },
-    {
-      "name": "ELASTIC_SECURITY_ENABLED",
-      "value": "true"
-    },
-    {
-      "name": "ELASTIC_PASSWORD",
-      "value": "elastic123"
-    },
-    {
-      "name": "KIBANA_ENCRYPTION_KEY",
-      "value": "observability_kibana_encryption_key_secret_32char_min"
-    },
-    {
-      "name": "ES_HEAP",
-      "value": "1024m"
-    },
-    {
-      "name": "LS_HEAP",
-      "value": "512m"
-    },
-    {
-      "name": "ES_PORT",
-      "value": "9200"
-    },
-    {
-      "name": "KIBANA_PORT",
-      "value": "5601"
-    },
-    {
-      "name": "LOGSTASH_PORT",
-      "value": "5044"
-    },
-    {
-      "name": "APM_PORT",
-      "value": "8200"
-    },
-    {
-      "name": "APP_NETWORK_NAME",
-      "value": "app-network"
-    },
-    {
-      "name": "TELEGRAM_ENDPOINT",
-      "value": "https://api.telegram.org"
-    },
-    {
-      "name": "TELEGRAM_BOT_TOKEN",
-      "value": ""
-    },
-    {
-      "name": "TELEGRAM_CHAT_ID",
-      "value": ""
-    },
-    {
-      "name": "DISPATCHER_URL",
-      "value": "https://squadvirtual.serviceshubsuites.com/api/v1/alerts"
-    }
+    { "name": "ENVIRONMENT", "value": "dev" },
+    { "name": "LOKI_VERSION", "value": "2.9.8" },
+    { "name": "PROMTAIL_VERSION", "value": "2.9.8" },
+    { "name": "GRAFANA_VERSION", "value": "11.0.0" },
+    { "name": "LOKI_PORT", "value": "3100" },
+    { "name": "GRAFANA_PORT", "value": "3001" },
+    { "name": "GRAFANA_ADMIN_USER", "value": "admin" },
+    { "name": "GRAFANA_ADMIN_PASSWORD", "value": "admin123" },
+    { "name": "GRAFANA_ROOT_URL", "value": "http://localhost:3001" },
+    { "name": "APP_NETWORK_NAME", "value": "app-network" },
+    { "name": "TELEGRAM_BOT_TOKEN", "value": "" },
+    { "name": "TELEGRAM_CHAT_ID", "value": "" },
+    { "name": "DISPATCHER_URL", "value": "https://squadvirtual.serviceshubsuites.com/api/v1/alerts" }
   ]
 }

@@ -1,83 +1,30 @@
 {
   "nameAPP": "observability-stack",
-  "port": "5601",
+  "port": "3001",
   "deployPath": "~/observability",
   "dockerNetwork": "app-network",
   "configContainer": {
-    "cpus": "2.0",
-    "memory": "2G",
-    "memorySwap": "3G"
+    "cpus": "1.3",
+    "memory": "1280M",
+    "memorySwap": "1536M"
   },
   "ports": {
-    "elasticsearch": "9200",
-    "kibana": "5601",
-    "logstash": "5044",
-    "apm": "8200"
+    "loki": "3100",
+    "grafana": "3001"
   },
   "environment": [
-    {
-      "name": "ENVIRONMENT",
-      "value": "prod"
-    },
-    {
-      "name": "ELASTIC_VERSION",
-      "value": "8.13.0"
-    },
-    {
-      "name": "ELASTIC_SECURITY_ENABLED",
-      "value": "true"
-    },
-    {
-      "name": "ELASTIC_PASSWORD",
-      "value": "SECRET::ELASTIC_PASSWORD"
-    },
-    {
-      "name": "KIBANA_ENCRYPTION_KEY",
-      "value": "SECRET::KIBANA_ENCRYPTION_KEY"
-    },
-    {
-      "name": "ES_HEAP",
-      "value": "1024m"
-    },
-    {
-      "name": "LS_HEAP",
-      "value": "512m"
-    },
-    {
-      "name": "ES_PORT",
-      "value": "9200"
-    },
-    {
-      "name": "KIBANA_PORT",
-      "value": "5601"
-    },
-    {
-      "name": "LOGSTASH_PORT",
-      "value": "5044"
-    },
-    {
-      "name": "APM_PORT",
-      "value": "8200"
-    },
-    {
-      "name": "APP_NETWORK_NAME",
-      "value": "app-network"
-    },
-    {
-      "name": "TELEGRAM_ENDPOINT",
-      "value": "https://api.telegram.org"
-    },
-    {
-      "name": "TELEGRAM_BOT_TOKEN",
-      "value": "SECRET::TELEGRAM_BOT_TOKEN"
-    },
-    {
-      "name": "TELEGRAM_CHAT_ID",
-      "value": "SECRET::TELEGRAM_CHAT_ID"
-    },
-    {
-      "name": "DISPATCHER_URL",
-      "value": "https://squadvirtual.serviceshubsuites.com/api/v1/alerts"
-    }
+    { "name": "ENVIRONMENT", "value": "production" },
+    { "name": "LOKI_VERSION", "value": "2.9.8" },
+    { "name": "PROMTAIL_VERSION", "value": "2.9.8" },
+    { "name": "GRAFANA_VERSION", "value": "11.0.0" },
+    { "name": "LOKI_PORT", "value": "3100" },
+    { "name": "GRAFANA_PORT", "value": "3001" },
+    { "name": "GRAFANA_ADMIN_USER", "value": "admin" },
+    { "name": "GRAFANA_ADMIN_PASSWORD", "value": "SECRET::ELASTIC_PASSWORD" },
+    { "name": "GRAFANA_ROOT_URL", "value": "https://infrasafe.serviceshubsuites.com" },
+    { "name": "APP_NETWORK_NAME", "value": "app-network" },
+    { "name": "TELEGRAM_BOT_TOKEN", "value": "SECRET::TELEGRAM_BOT_TOKEN" },
+    { "name": "TELEGRAM_CHAT_ID", "value": "SECRET::TELEGRAM_CHAT_ID" },
+    { "name": "DISPATCHER_URL", "value": "https://squadvirtual.serviceshubsuites.com/api/v1/alerts" }
   ]
 }
