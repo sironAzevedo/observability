@@ -31,3 +31,4 @@ ENV/
 tmp/
 temp/
 /history
+history/

@@ -43,8 +43,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y jq
           jq . infra/prod/config.json > /dev/null
-          jq . config/elasticsearch/index-template.json > /dev/null
-          jq . config/elasticsearch/ilm-policy.json > /dev/null
+          jq . config/grafana/provisioning/dashboards/json/microservices-logs.json > /dev/null
           
           cp .env.example .env
           docker compose config > /dev/null

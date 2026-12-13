@@ -32,14 +32,11 @@ jobs:
           echo "Validating infra/dev/config.json..."
           jq . infra/dev/config.json > /dev/null
           
-          echo "Validating config/elasticsearch/ilm-policy.json..."
-          jq . config/elasticsearch/ilm-policy.json > /dev/null
-          
-          echo "Validating config/elasticsearch/index-template.json..."
-          jq . config/elasticsearch/index-template.json > /dev/null
-          
-          echo "Validating config/kibana/alerts/telegram_webhook_payload.json..."
-          jq . config/kibana/alerts/telegram_webhook_payload.json > /dev/null
+          echo "Validating Grafana dashboard JSONs..."
+          for f in config/grafana/provisioning/dashboards/json/*.json; do
+            echo "Validating $f..."
+            jq . "$f" > /dev/null
+          done
           echo "✅ All JSON files are valid!"
 
       - name: Validate Python simulation script syntax
